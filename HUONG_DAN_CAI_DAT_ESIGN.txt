@@ -1,0 +1,16 @@
+HƯỚNG DẪN XUẤT FILE .IPA HỢP NHẤT TẤT CẢ TRANG ĐỂ CÀI BẰNG ESIGN
+=================================================================
+
+Gói mã nguồn này đã hợp nhất đầy đủ 5 trang vào cùng 1 ứng dụng iOS kèm thanh điều hướng Bottom Tab Bar cố định dưới đáy màn hình:
+1. Trung Tâm (check.html)
+2. Đơn Hàng (madonhang.html)
+3. Duyệt Thẻ (thevene.html)
+4. Kho Ảnh (anh_san_pham.html)
+5. Đập Trứng (game.html - kết nối trực tiếp trang khách chơi)
+
+CÁCH BUILD RA FILE .IPA TRÊN GITHUB (CHẠY TRÊN TRÌNH DUYỆT WINDOWS):
+1. Giải nén file `QuanLyHT-AllInOne-iOS-v2.zip`.
+2. Tạo một Repository mới trên GitHub.com -> bấm "uploading an existing file" -> kéo thả toàn bộ các file & thư mục bên trong (kể cả `.github`, `www`, `package.json`, `capacitor.config.json`) lên và bấm "Commit changes".
+3. Vào tab "Actions" -> chọn "Build All-In-One iOS IPA for ESign" -> bấm "Run workflow" (nếu chưa tự chạy).
+4. Sau 2-3 phút, tải về file `QuanLyHT-AllInOne-ESign-IPA.zip` ở mục "Artifacts" -> giải nén lấy file `QuanLyHT-AllInOne-ESign.ipa`.
+5. Mở ESign trên iPhone -> Nhập file `.ipa` -> Ký chứng chỉ P12 -> Cài đặt lên màn hình chính.

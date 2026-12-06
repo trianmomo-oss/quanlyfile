@@ -1,0 +1,15 @@
+{
+  "appId": "vn.ap.minigametiktok.quanly",
+  "appName": "Quản Lý HT",
+  "webDir": "www",
+  "server": {
+    "allowNavigation": [
+      "minigametiktok.ap.vn",
+      "*.minigametiktok.ap.vn",
+      "*.firebasedatabase.app"
+    ]
+  },
+  "ios": {
+    "contentInset": "never"
+  }
+}
