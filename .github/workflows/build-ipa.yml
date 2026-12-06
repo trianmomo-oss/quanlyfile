@@ -1,0 +1,70 @@
+name: Build All-In-One iOS IPA for ESign
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-ios-ipa:
+    runs-on: macos-14
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Capacitor & Generate Xcode Project
+        run: |
+          npm install
+          npx cap add ios
+          npx cap sync ios
+          mkdir -p ios/App/App/Assets.xcassets/AppIcon.appiconset
+          cp www/icon-app.png ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
+
+      - name: Configure Info.plist & AppIcon
+        run: |
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Quản Lý HT" ios/App/App/Info.plist || true
+          cat << 'EOF' > ios/App/App/Assets.xcassets/AppIcon.appiconset/Contents.json
+          {
+            "images": [
+              {
+                "filename": "AppIcon-512@2x.png",
+                "idiom": "universal",
+                "platform": "ios",
+                "size": "1024x1024"
+              }
+            ],
+            "info": {
+              "author": "xcode",
+              "version": 1
+            }
+          }
+          EOF
+
+      - name: Build Unsigned .xcarchive
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -archivePath build/QuanLyHT.xcarchive \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            archive
+
+      - name: Package .IPA for ESign
+        run: |
+          mkdir -p Payload
+          cp -r build/QuanLyHT.xcarchive/Products/Applications/App.app Payload/
+          zip -r QuanLyHT-AllInOne-ESign.ipa Payload
+
+      - name: Upload QuanLyHT-AllInOne-ESign.ipa Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: QuanLyHT-AllInOne-ESign-IPA
+          path: QuanLyHT-AllInOne-ESign.ipa
