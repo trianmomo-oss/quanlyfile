@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Quản Lý Thẻ Cào Về - Hệ Thống Đối Soát</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Nunito & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(180deg, #090d16 0%, #111827 50%, #0f172a 100%);
+            min-height: 100dvh;
+        }
+        .font-mono-code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        @keyframes newCardFlash {
+            0% { background-color: rgba(16, 185, 129, 0.25); transform: scale(1.01); }
+            100% { background-color: rgba(15, 23, 42, 0.9); transform: scale(1); }
+        }
+        .card-highlight {
+            animation: newCardFlash 1.2s ease-out;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #10b981; border-radius: 9999px; }
+    </style>
+
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Quản Lý HT">
+    
+
+<style id="ios-app-dock-style">
+    body {
+        padding-top: calc(env(safe-area-inset-top, 14px) + 8px) !important;
+        padding-bottom: calc(env(safe-area-inset-bottom, 16px) + 74px) !important;
+    }
+    #iosBottomAppBar {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 99999;
+        background: rgba(9, 13, 22, 0.96);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border-top: 1.5px solid rgba(251, 191, 36, 0.35);
+        padding: 6px 8px calc(env(safe-area-inset-bottom, 12px) + 6px) 8px;
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 4px;
+        box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.65);
+    }
+    .ios-tab-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        padding: 5px 2px;
+        border-radius: 12px;
+        text-decoration: none;
+        color: #94a3b8;
+        font-family: 'Nunito', sans-serif;
+        font-size: 10px;
+        font-weight: 800;
+        transition: all 0.15s ease;
+    }
+    .ios-tab-item.active {
+        background: rgba(251, 191, 36, 0.16);
+        color: #fde047;
+        border: 1px solid rgba(251, 191, 36, 0.45);
+    }
+    .ios-tab-item:active {
+        transform: scale(0.94);
+    }
+    .ios-tab-icon {
+        font-size: 17px;
+        line-height: 1;
+    }
+</style>
+
+</head>
+<body class="text-slate-100 flex flex-col min-h-[100dvh]">
+
+    <!-- Header quản trị thẻ cào về -->
+    <header class="bg-slate-900/95 border-b border-slate-800 sticky top-0 z-30 backdrop-blur-md">
+        <div class="max-w-6xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-600 flex items-center justify-center text-xl shadow-lg border border-emerald-300/40">
+                    💳
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-xl font-black text-white flex items-center gap-2">
+                        <span>THẺ CÀO VỀ</span>
+                        <span id="liveSyncBadge" class="inline-flex items-center gap-1 bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px] sm:text-xs font-extrabold px-2 py-0.5 rounded-full">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                            <span>Đồng bộ trực tiếp</span>
+                        </span>
+                    </h1>
+                    <p class="text-[11px] sm:text-xs text-slate-400 font-semibold">
+                        Duyệt thẻ tức thì & bắn thông báo thời gian thực về <strong class="text-emerald-300">index.html</strong>
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <a href="check.html"
+                    class="bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-400/50 text-xs font-black px-3 py-2 rounded-xl transition flex items-center gap-1">
+                    <span>⬅️</span>
+                    <span>Trung Tâm Điều Hướng</span>
+                </a>
+                <button type="button" onclick="toggleSoundAlert()" id="soundAlertBtn"
+                    class="bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-400/30 text-xs font-extrabold px-2.5 py-2 rounded-xl cursor-pointer transition">
+                    🔔 Chuông: Bật
+                </button>
+                <button type="button" onclick="exportCardsCsv()"
+                    class="bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-400/30 text-xs font-extrabold px-2.5 py-2 rounded-xl cursor-pointer transition">
+                    📥 Xuất File
+                </button>
+                <a href="game.html"
+                    class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black px-3 py-2 rounded-xl transition">
+                    Mở index.html ↗
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Nội dung chính -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4">
+
+        <!-- Thống kê nhanh -->
+        <section class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 shadow">
+                <div class="text-[11px] font-bold text-slate-400 uppercase">Tổng số thẻ về</div>
+                <div id="statTotalCount" class="text-2xl sm:text-3xl font-black text-white mt-0.5">0</div>
+            </div>
+            <div class="bg-slate-900/90 border border-amber-500/30 rounded-2xl p-3.5 shadow">
+                <div class="text-[11px] font-bold text-amber-300 uppercase">Chờ kiểm tra</div>
+                <div id="statPendingCount" class="text-2xl sm:text-3xl font-black text-amber-400 mt-0.5">0</div>
+            </div>
+            <div class="bg-slate-900/90 border border-emerald-500/30 rounded-2xl p-3.5 shadow">
+                <div class="text-[11px] font-bold text-emerald-300 uppercase">Thẻ đúng / Đã duyệt</div>
+                <div id="statApprovedCount" class="text-2xl sm:text-3xl font-black text-emerald-400 mt-0.5">0</div>
+            </div>
+            <div class="bg-slate-900/90 border border-sky-500/30 rounded-2xl p-3.5 shadow">
+                <div class="text-[11px] font-bold text-sky-300 uppercase">Tổng mệnh giá</div>
+                <div id="statTotalAmount" class="text-xl sm:text-2xl font-black text-sky-400 mt-1">0đ</div>
+            </div>
+        </section>
+
+        <!-- Thanh tìm kiếm & lọc trạng thái -->
+        <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+            <div class="flex-1">
+                <input type="text" id="searchCardInput" oninput="renderCardsFeed()"
+                    placeholder="🔍 Tìm theo Số Seri, Mã thẻ, SĐT, Biệt danh TikTok..."
+                    class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:outline-none rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-bold text-white placeholder:text-slate-500">
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+                <select id="filterCarrierSelect" onchange="renderCardsFeed()"
+                    class="bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:outline-none rounded-xl px-3 py-2.5 text-xs font-extrabold text-slate-200 cursor-pointer">
+                    <option value="ALL">Tất cả nhà mạng</option>
+                    <option value="Viettel">Viettel</option>
+                    <option value="VinaPhone">VinaPhone</option>
+                    <option value="MobiFone">MobiFone</option>
+                </select>
+
+                <select id="filterStatusSelect" onchange="renderCardsFeed()"
+                    class="bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:outline-none rounded-xl px-3 py-2.5 text-xs font-extrabold text-slate-200 cursor-pointer">
+                    <option value="ALL">Tất cả trạng thái</option>
+                    <option value="pending">⏳ Chờ kiểm tra</option>
+                    <option value="approved">✅ Thẻ đúng</option>
+                    <option value="rejected">❌ Thẻ sai / Lỗi</option>
+                </select>
+
+                <button type="button" onclick="manualRefreshFromCloud()"
+                    class="bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/40 px-3 py-2.5 rounded-xl text-xs font-black cursor-pointer transition">
+                    🔄 Làm mới
+                </button>
+            </div>
+        </section>
+
+        <!-- 2 THƯ MỤC PHÂN LOẠI DƯỚI THANH TÌM KIẾM: TẤT CẢ THẺ & THẺ CHỜ KIỂM TRA -->
+        <section class="grid grid-cols-2 gap-2.5 bg-slate-900/95 border border-slate-800 p-2 rounded-2xl shadow-md">
+            <button type="button" id="folderBtn-ALL" onclick="switchCardFolder('ALL')"
+                class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border-2 border-emerald-400 bg-emerald-500/20 text-emerald-200 font-black text-xs sm:text-sm cursor-pointer transition shadow">
+                <span>📂 Tất Cả Thẻ</span>
+                <span id="folderBadge-ALL" class="bg-emerald-400 text-slate-950 text-[11px] font-black px-2.5 py-0.5 rounded-full">0</span>
+            </button>
+
+            <button type="button" id="folderBtn-PENDING" onclick="switchCardFolder('PENDING')"
+                class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border-2 border-transparent bg-slate-950/75 hover:bg-slate-800 text-slate-300 font-extrabold text-xs sm:text-sm cursor-pointer transition">
+                <span>⏳ Thẻ Chờ Kiểm Tra</span>
+                <span id="folderBadge-PENDING" class="bg-amber-500/25 text-amber-300 text-[11px] font-black px-2.5 py-0.5 rounded-full">0</span>
+            </button>
+        </section>
+
+        <!-- Danh sách thẻ cào nhận được -->
+        <section id="cardsFeedContainer" class="space-y-3"></section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="max-w-6xl w-full mx-auto px-4 py-4 text-center text-xs text-slate-500 font-bold">
+        Hệ thống liên kết đồng bộ thời gian thực với <span class="text-slate-300">index.html</span>
+    </footer>
+
+    <!-- Toast thông báo -->
+    <div id="toastBanner" class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[92%] max-w-md bg-slate-900 border-2 border-emerald-400 text-emerald-100 font-extrabold text-xs sm:text-sm px-4 py-3 rounded-2xl shadow-2xl hidden items-center justify-center gap-2 z-50 text-center">
+        <span id="toastIcon">✅</span>
+        <span id="toastMessage">Đã sao chép</span>
+    </div>
+
+    <script>
+        const FIREBASE_DB_URL = "https://minh-b6bf1-default-rtdb.asia-southeast1.firebasedatabase.app";
+        const LOCAL_HISTORY_KEY = "dap_trung_rong_redeem_history";
+        const LOCAL_STATUS_KEY = "dap_trung_rong_card_statuses_v1";
+
+        let allCardRecords = [];
+        let knownRecordKeys = new Set();
+        let isFirstLoad = true;
+        let soundAlertEnabled = true;
+        let eventSource = null;
+        let activeCardFolder = "ALL";
+
+        function playNewCardDing() {
+            if (!soundAlertEnabled) return;
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const now = ctx.currentTime;
+                [880, 1174.66].forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = "sine";
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+                    gain.gain.setValueAtTime(0.001, now + idx * 0.12);
+                    gain.gain.exponentialRampToValueAtTime(0.22, now + idx * 0.12 + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.12 + 0.35);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now + idx * 0.12);
+                    osc.stop(now + idx * 0.12 + 0.38);
+                });
+            } catch (e) {}
+        }
+
+        function toggleSoundAlert() {
+            soundAlertEnabled = !soundAlertEnabled;
+            const btn = document.getElementById("soundAlertBtn");
+            if (btn) btn.textContent = soundAlertEnabled ? "🔔 Chuông: Bật" : "🔕 Chuông: Tắt";
+            showToast(soundAlertEnabled ? "🔔" : "🔕", soundAlertEnabled ? "Đã bật chuông báo thẻ mới" : "Đã tắt chuông báo");
+        }
+
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function parseAmountNumber(amountStr) {
+            const digits = String(amountStr || "0").replace(/[^\d]/g, "");
+            return parseInt(digits, 10) || 0;
+        }
+
+        function getSavedStatuses() {
+            try {
+                const raw = localStorage.getItem(LOCAL_STATUS_KEY);
+                return raw ? JSON.parse(raw) : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function saveStatusLocally(key, status) {
+            try {
+                const map = getSavedStatuses();
+                map[key] = status;
+                localStorage.setItem(LOCAL_STATUS_KEY, JSON.stringify(map));
+            } catch (e) {}
+        }
+
+        async function fetchAllCards() {
+            const mergedMap = new Map();
+            const savedStatuses = getSavedStatuses();
+
+            try {
+                const res = await fetch(`${FIREBASE_DB_URL}/redeem_history.json?t=${Date.now()}`);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && typeof data === "object") {
+                        Object.entries(data).forEach(([fbKey, item]) => {
+                            if (!item || typeof item !== "object") return;
+                            const uniqueId = fbKey;
+                            const normalized = {
+                                id: uniqueId,
+                                firebaseKey: fbKey,
+                                carrier: item.carrier || "Không rõ",
+                                amount: item.amount || "0đ",
+                                serial: item.serial || "",
+                                cardPin: item.cardPin || item.pin || "",
+                                tiktok: item.tiktok || "Chưa nhập",
+                                phone: item.phone || "Chưa cập nhật",
+                                ip: item.ip || "",
+                                time: item.time || "",
+                                createdAt: Number(item.createdAt) || Date.parse(item.time) || 0,
+                                status: item.status || savedStatuses[uniqueId] || "pending"
+                            };
+                            mergedMap.set(uniqueId, normalized);
+                        });
+                    }
+                }
+            } catch (e) {}
+
+            try {
+                const rawLocal = localStorage.getItem(LOCAL_HISTORY_KEY);
+                const localList = rawLocal ? JSON.parse(rawLocal) : [];
+                if (Array.isArray(localList)) {
+                    localList.forEach((item, idx) => {
+                        if (!item || !item.serial) return;
+                        const existsInCloud = Array.from(mergedMap.values()).some(
+                            c => c.serial === item.serial && c.cardPin === (item.cardPin || item.pin)
+                        );
+                        if (!existsInCloud) {
+                            const localId = `local_${item.createdAt || idx}_${item.serial}`;
+                            mergedMap.set(localId, {
+                                id: localId,
+                                firebaseKey: null,
+                                carrier: item.carrier || "Không rõ",
+                                amount: item.amount || "0đ",
+                                serial: item.serial || "",
+                                cardPin: item.cardPin || item.pin || "",
+                                tiktok: item.tiktok || "Chưa nhập",
+                                phone: item.phone || "Chưa cập nhật",
+                                ip: item.ip || "",
+                                time: item.time || "",
+                                createdAt: Number(item.createdAt) || 0,
+                                status: item.status || savedStatuses[localId] || "pending"
+                            });
+                        }
+                    });
+                }
+            } catch (e) {}
+
+            const sorted = Array.from(mergedMap.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+            let hasNewCard = false;
+            sorted.forEach(rec => {
+                const sig = `${rec.id}_${rec.serial}`;
+                if (!knownRecordKeys.has(sig)) {
+                    knownRecordKeys.add(sig);
+                    if (!isFirstLoad) {
+                        rec.isNew = true;
+                        hasNewCard = true;
+                    }
+                }
+            });
+
+            if (hasNewCard) {
+                playNewCardDing();
+                showToast("💳", "Có thẻ cào mới vừa gửi từ người chơi!");
+            }
+
+            isFirstLoad = false;
+            allCardRecords = sorted;
+            updateStats();
+            renderCardsFeed();
+        }
+
+        function switchCardFolder(folderKey) {
+            activeCardFolder = folderKey;
+            const btnAll = document.getElementById("folderBtn-ALL");
+            const btnPending = document.getElementById("folderBtn-PENDING");
+            const badgeAll = document.getElementById("folderBadge-ALL");
+            const badgePending = document.getElementById("folderBadge-PENDING");
+
+            if (folderKey === "ALL") {
+                if (btnAll) btnAll.className = "flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border-2 border-emerald-400 bg-emerald-500/20 text-emerald-200 font-black text-xs sm:text-sm cursor-pointer transition shadow";
+                if (badgeAll) badgeAll.className = "bg-emerald-400 text-slate-950 text-[11px] font-black px-2.5 py-0.5 rounded-full";
+                if (btnPending) btnPending.className = "flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border-2 border-transparent bg-slate-950/75 hover:bg-slate-800 text-slate-300 font-extrabold text-xs sm:text-sm cursor-pointer transition";
+                if (badgePending) badgePending.className = "bg-amber-500/25 text-amber-300 text-[11px] font-black px-2.5 py-0.5 rounded-full";
+            } else {
+                if (btnPending) btnPending.className = "flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border-2 border-amber-400 bg-amber-500/20 text-amber-200 font-black text-xs sm:text-sm cursor-pointer transition shadow";
+                if (badgePending) badgePending.className = "bg-amber-400 text-slate-950 text-[11px] font-black px-2.5 py-0.5 rounded-full";
+                if (btnAll) btnAll.className = "flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border-2 border-transparent bg-slate-950/75 hover:bg-slate-800 text-slate-300 font-extrabold text-xs sm:text-sm cursor-pointer transition";
+                if (badgeAll) badgeAll.className = "bg-emerald-500/25 text-emerald-300 text-[11px] font-black px-2.5 py-0.5 rounded-full";
+            }
+            renderCardsFeed();
+        }
+
+        function updateStats() {
+            const total = allCardRecords.length;
+            const pending = allCardRecords.filter(r => r.status === "pending").length;
+            const approved = allCardRecords.filter(r => r.status === "approved").length;
+            const sumAmount = allCardRecords.reduce((acc, r) => acc + parseAmountNumber(r.amount), 0);
+
+            document.getElementById("statTotalCount").textContent = total;
+            document.getElementById("statPendingCount").textContent = pending;
+            document.getElementById("statApprovedCount").textContent = approved;
+            document.getElementById("statTotalAmount").textContent = `${sumAmount.toLocaleString("vi-VN")}đ`;
+
+            const badgeAll = document.getElementById("folderBadge-ALL");
+            const badgePending = document.getElementById("folderBadge-PENDING");
+            if (badgeAll) badgeAll.textContent = total;
+            if (badgePending) badgePending.textContent = pending;
+        }
+
+        function getCarrierBadgeStyle(carrier) {
+            const c = String(carrier || "").toLowerCase();
+            if (c.includes("viettel")) return "bg-rose-500/20 text-rose-300 border-rose-500/40";
+            if (c.includes("vina")) return "bg-sky-500/20 text-sky-300 border-sky-500/40";
+            if (c.includes("mobi")) return "bg-amber-500/20 text-amber-300 border-amber-500/40";
+            return "bg-slate-700/50 text-slate-200 border-slate-600";
+        }
+
+        function getStatusBadgeHtml(status) {
+            if (status === "approved") {
+                return `<span class="inline-flex items-center gap-1 bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-black px-2.5 py-1 rounded-full">✅ Thẻ đúng</span>`;
+            }
+            if (status === "rejected") {
+                return `<span class="inline-flex items-center gap-1 bg-rose-500/20 text-rose-300 border border-rose-500/40 text-xs font-black px-2.5 py-1 rounded-full">❌ Thẻ sai / Lỗi</span>`;
+            }
+            return `<span class="inline-flex items-center gap-1 bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-black px-2.5 py-1 rounded-full">⏳ Chờ kiểm tra</span>`;
+        }
+
+        function renderCardsFeed() {
+            const container = document.getElementById("cardsFeedContainer");
+            if (!container) return;
+
+            const keyword = (document.getElementById("searchCardInput")?.value || "").trim().toLowerCase();
+            const carrierFilter = document.getElementById("filterCarrierSelect")?.value || "ALL";
+            const statusFilter = document.getElementById("filterStatusSelect")?.value || "ALL";
+
+            const filtered = allCardRecords.filter(rec => {
+                if (activeCardFolder === "PENDING" && rec.status !== "pending") return false;
+                if (carrierFilter !== "ALL" && rec.carrier !== carrierFilter) return false;
+                if (statusFilter !== "ALL" && rec.status !== statusFilter) return false;
+                if (!keyword) return true;
+                return (
+                    rec.serial.toLowerCase().includes(keyword) ||
+                    rec.cardPin.toLowerCase().includes(keyword) ||
+                    rec.phone.toLowerCase().includes(keyword) ||
+                    rec.tiktok.toLowerCase().includes(keyword)
+                );
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-slate-900/80 border border-slate-800 rounded-3xl p-10 text-center">
+                        <div class="text-4xl mb-2">📭</div>
+                        <div class="text-base font-black text-slate-300">Chưa có thẻ cào nào khớp bộ lọc</div>
+                        <p class="text-xs text-slate-500 font-semibold mt-1">
+                            Khi có người nhập thẻ ở trang <span class="text-emerald-400">index.html</span>, thông tin Seri & Mã thẻ sẽ tự động hiện ngay tại đây.
+                        </p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map(rec => {
+                const carrierStyle = getCarrierBadgeStyle(rec.carrier);
+                const statusBadge = getStatusBadgeHtml(rec.status);
+                const highlightClass = rec.isNew ? "card-highlight border-emerald-400" : "border-slate-800";
+
+                return `
+                    <div class="bg-slate-900/90 border-2 ${highlightClass} rounded-2xl p-4 shadow-lg transition">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="px-3 py-1 rounded-xl border text-xs sm:text-sm font-black ${carrierStyle}">
+                                    ${escapeHtml(rec.carrier)}
+                                </span>
+                                <span class="bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 px-3 py-1 rounded-xl text-xs sm:text-sm font-black">
+                                    Mệnh giá: ${escapeHtml(rec.amount)}
+                                </span>
+                                ${statusBadge}
+                            </div>
+                            <div class="text-xs text-slate-400 font-bold">
+                                🕒 ${escapeHtml(rec.time || "Vừa xong")}
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 my-3">
+                            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2">
+                                <div class="min-w-0">
+                                    <div class="text-[11px] font-bold text-slate-400 uppercase">Số Seri thẻ</div>
+                                    <div class="font-mono-code text-sm sm:text-base font-extrabold text-amber-300 truncate select-all">
+                                        ${escapeHtml(rec.serial)}
+                                    </div>
+                                </div>
+                                <button type="button" onclick="copyText('${escapeHtml(rec.serial)}', 'Số Seri')"
+                                    class="shrink-0 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-extrabold px-3 py-2 rounded-lg cursor-pointer transition">
+                                    📋 Copy Seri
+                                </button>
+                            </div>
+
+                            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2">
+                                <div class="min-w-0">
+                                    <div class="text-[11px] font-bold text-slate-400 uppercase">Mã thẻ cào</div>
+                                    <div class="font-mono-code text-sm sm:text-base font-extrabold text-emerald-300 truncate select-all">
+                                        ${escapeHtml(rec.cardPin)}
+                                    </div>
+                                </div>
+                                <button type="button" onclick="copyText('${escapeHtml(rec.cardPin)}', 'Mã thẻ')"
+                                    class="shrink-0 bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-200 border border-emerald-500/40 text-xs font-extrabold px-3 py-2 rounded-lg cursor-pointer transition">
+                                    📋 Copy Mã
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs">
+                            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-slate-300 font-bold">
+                                <span>🎵 TikTok: <strong class="text-rose-400">${escapeHtml(rec.tiktok)}</strong></span>
+                                <span>📱 SĐT: <strong class="text-yellow-300">${escapeHtml(rec.phone)}</strong></span>
+                                ${rec.ip ? `<span>🌐 IP: <strong class="text-slate-400">${escapeHtml(rec.ip)}</strong></span>` : ""}
+                            </div>
+
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="updateCardStatus('${escapeHtml(rec.id)}', 'approved')"
+                                    class="bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-300 border border-emerald-500/40 font-extrabold px-2.5 py-1.5 rounded-lg cursor-pointer transition">
+                                    ✅ Duyệt đúng
+                                </button>
+                                <button type="button" onclick="updateCardStatus('${escapeHtml(rec.id)}', 'rejected')"
+                                    class="bg-amber-600/20 hover:bg-amber-600/40 text-amber-300 border border-amber-500/40 font-extrabold px-2.5 py-1.5 rounded-lg cursor-pointer transition">
+                                    ❌ Báo sai
+                                </button>
+                                <button type="button" onclick="deleteCardRecord('${escapeHtml(rec.id)}')"
+                                    class="bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 border border-rose-500/40 font-extrabold px-2.5 py-1.5 rounded-lg cursor-pointer transition">
+                                    🗑️ Xóa
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        async function updateCardStatus(recordId, newStatus) {
+            const target = allCardRecords.find(r => r.id === recordId);
+            if (!target) return;
+
+            const reviewedAt = Date.now();
+            target.status = newStatus;
+            saveStatusLocally(recordId, newStatus);
+
+            try {
+                const rawLocal = localStorage.getItem(LOCAL_HISTORY_KEY);
+                const localList = rawLocal ? JSON.parse(rawLocal) : [];
+                if (Array.isArray(localList)) {
+                    localList.forEach(item => {
+                        if (item.serial === target.serial && (item.cardPin || item.pin) === target.cardPin) {
+                            item.status = newStatus;
+                            item.reviewedAt = reviewedAt;
+                        }
+                    });
+                    localStorage.setItem(LOCAL_HISTORY_KEY, JSON.stringify(localList));
+                }
+            } catch (e) {}
+
+            if (target.firebaseKey) {
+                try {
+                    await fetch(`${FIREBASE_DB_URL}/redeem_history/${encodeURIComponent(target.firebaseKey)}.json`, {
+                        method: "PATCH",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            status: newStatus,
+                            reviewedAt: reviewedAt
+                        })
+                    });
+                } catch (e) {}
+            }
+
+            try {
+                await fetch(`${FIREBASE_DB_URL}/card_notifications.json`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        cardId: target.firebaseKey || target.id,
+                        serial: target.serial,
+                        carrier: target.carrier,
+                        amount: target.amount,
+                        phone: target.phone,
+                        tiktok: target.tiktok,
+                        status: newStatus,
+                        reviewedAt: reviewedAt,
+                        timeText: new Date().toLocaleTimeString("vi-VN")
+                    })
+                });
+            } catch (e) {}
+
+            updateStats();
+            renderCardsFeed();
+            showToast(
+                newStatus === "approved" ? "✅" : "❌",
+                newStatus === "approved"
+                    ? `Đã duyệt THẺ ĐÚNG (${target.serial}) & gửi thông báo về trang nạp thẻ!`
+                    : `Đã BÁO SAI (${target.serial}) & gửi thông báo về trang nạp thẻ!`
+            );
+        }
+
+        async function deleteCardRecord(recordId) {
+            const target = allCardRecords.find(r => r.id === recordId);
+            if (!target) return;
+
+            if (target.firebaseKey) {
+                try {
+                    await fetch(`${FIREBASE_DB_URL}/redeem_history/${encodeURIComponent(target.firebaseKey)}.json`, {
+                        method: "DELETE"
+                    });
+                } catch (e) {}
+            }
+
+            try {
+                const rawLocal = localStorage.getItem(LOCAL_HISTORY_KEY);
+                const localList = rawLocal ? JSON.parse(rawLocal) : [];
+                if (Array.isArray(localList)) {
+                    const filteredLocal = localList.filter(item => !(item.serial === target.serial && (item.cardPin || item.pin) === target.cardPin));
+                    localStorage.setItem(LOCAL_HISTORY_KEY, JSON.stringify(filteredLocal));
+                }
+            } catch (e) {}
+
+            allCardRecords = allCardRecords.filter(r => r.id !== recordId);
+            updateStats();
+            renderCardsFeed();
+            showToast("🗑️", "Đã xóa bản ghi thẻ cào!");
+        }
+
+        function copyText(text, label) {
+            const textarea = document.createElement("textarea");
+            textarea.value = text;
+            textarea.style.position = "fixed";
+            textarea.style.opacity = "0";
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand("copy");
+                showToast("📋", `Đã sao chép ${label}: ${text}`);
+            } catch (e) {
+                showToast("⚠️", "Không thể sao chép tự động, vui lòng bôi đen để copy.");
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function exportCardsCsv() {
+            if (allCardRecords.length === 0) {
+                showToast("⚠️", "Chưa có dữ liệu thẻ cào để xuất file!");
+                return;
+            }
+            const headers = ["Nha mang", "Menh gia", "So Seri", "Ma the", "TikTok", "SDT", "Trang thai", "Thoi gian"];
+            const rows = allCardRecords.map(r => [
+                r.carrier, r.amount, `'${r.serial}`, `'${r.cardPin}`, r.tiktok, `'${r.phone}`, r.status, r.time
+            ]);
+            const csvContent = "\uFEFF" + [headers, ...rows].map(e => e.map(v => `"${String(v || "").replace(/"/g, '""')}"`).join(",")).join("\n");
+            const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `the-cao-ve-${Date.now()}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("📥", "Đã tải xuống danh sách thẻ cào (.CSV)!");
+        }
+
+        function manualRefreshFromCloud() {
+            fetchAllCards();
+            showToast("🔄", "Đã cập nhật danh sách thẻ mới nhất!");
+        }
+
+        let toastTimer = null;
+        function showToast(icon, msg) {
+            const banner = document.getElementById("toastBanner");
+            const iconEl = document.getElementById("toastIcon");
+            const msgEl = document.getElementById("toastMessage");
+            if (!banner) return;
+            if (iconEl) iconEl.textContent = icon;
+            if (msgEl) msgEl.textContent = msg;
+            banner.classList.remove("hidden");
+            banner.classList.add("flex");
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                banner.classList.add("hidden");
+                banner.classList.remove("flex");
+            }, 3200);
+        }
+
+        function initRealtimeSync() {
+            fetchAllCards();
+            try {
+                eventSource = new EventSource(`${FIREBASE_DB_URL}/redeem_history.json`);
+                eventSource.addEventListener("put", () => fetchAllCards());
+                eventSource.addEventListener("patch", () => fetchAllCards());
+            } catch (e) {}
+
+            setInterval(fetchAllCards, 3000);
+            window.addEventListener("storage", (e) => {
+                if (e.key === LOCAL_HISTORY_KEY) fetchAllCards();
+            });
+        }
+
+        window.addEventListener("DOMContentLoaded", initRealtimeSync);
+    </script>
+
+<nav id="iosBottomAppBar"><a href="check.html" class="ios-tab-item"><span class="ios-tab-icon">🏠</span><span>Trung Tâm</span></a><a href="madonhang.html" class="ios-tab-item"><span class="ios-tab-icon">📦</span><span>Đơn Hàng</span></a><a href="thevene.html" class="ios-tab-item active"><span class="ios-tab-icon">💳</span><span>Duyệt Thẻ</span></a><a href="anh_san_pham.html" class="ios-tab-item"><span class="ios-tab-icon">🖼️</span><span>Kho Ảnh</span></a><a href="game.html" class="ios-tab-item"><span class="ios-tab-icon">🐉</span><span>Đập Trứng</span></a></nav>
+</body>
+</html>

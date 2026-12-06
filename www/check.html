@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Trung Tâm Điều Hướng & Kiểm Tra Hệ Thống</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * { -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(145deg, #090d16 0%, #1e1b4b 48%, #311042 100%);
+            min-height: 100dvh;
+        }
+        .nav-card {
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+        }
+        .nav-card:active {
+            transform: scale(0.98);
+        }
+    </style>
+
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Quản Lý HT">
+    
+
+<style id="ios-app-dock-style">
+    body {
+        padding-top: calc(env(safe-area-inset-top, 14px) + 8px) !important;
+        padding-bottom: calc(env(safe-area-inset-bottom, 16px) + 74px) !important;
+    }
+    #iosBottomAppBar {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 99999;
+        background: rgba(9, 13, 22, 0.96);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border-top: 1.5px solid rgba(251, 191, 36, 0.35);
+        padding: 6px 8px calc(env(safe-area-inset-bottom, 12px) + 6px) 8px;
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 4px;
+        box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.65);
+    }
+    .ios-tab-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        padding: 5px 2px;
+        border-radius: 12px;
+        text-decoration: none;
+        color: #94a3b8;
+        font-family: 'Nunito', sans-serif;
+        font-size: 10px;
+        font-weight: 800;
+        transition: all 0.15s ease;
+    }
+    .ios-tab-item.active {
+        background: rgba(251, 191, 36, 0.16);
+        color: #fde047;
+        border: 1px solid rgba(251, 191, 36, 0.45);
+    }
+    .ios-tab-item:active {
+        transform: scale(0.94);
+    }
+    .ios-tab-icon {
+        font-size: 17px;
+        line-height: 1;
+    }
+</style>
+
+</head>
+<body class="text-slate-100 flex flex-col items-center justify-center min-h-[100dvh] p-4 sm:p-6">
+
+    <main class="w-full max-w-3xl bg-slate-900/90 backdrop-blur-md border-2 border-amber-300/50 rounded-3xl sm:rounded-[2rem] p-5 sm:p-8 shadow-[0_0_50px_rgba(30,27,75,0.85)]">
+        <div class="text-center mb-6 sm:mb-8">
+            <div class="inline-flex items-center gap-2 bg-amber-400/15 border border-amber-300/50 text-amber-200 text-xs font-black px-3.5 py-1 rounded-full uppercase tracking-wider mb-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                <span>Ứng Dụng Quản Lý Đa Trang iOS</span>
+            </div>
+            <h1 class="text-2xl sm:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-300 to-rose-300">
+                TRUNG TÂM KIỂM TRA & QUẢN LÝ
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-300 font-semibold mt-1.5">
+                Chuyển đổi nhanh giữa 4 trang hệ thống bên dưới hoặc qua thanh điều hướng dưới đáy màn hình
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 mb-5">
+            <a href="madonhang.html"
+               class="nav-card group relative overflow-hidden rounded-3xl bg-gradient-to-br from-sky-600/30 via-indigo-900/80 to-slate-950 border-2 border-sky-400/70 hover:border-sky-300 p-5 sm:p-6 flex flex-col justify-between shadow-xl">
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <div class="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-2xl sm:text-3xl shadow-lg border border-sky-200/50">
+                            📦
+                        </div>
+                        <span id="badgeWaitingOrders" class="bg-amber-500/25 text-amber-200 border border-amber-400/50 text-xs font-black px-3 py-1 rounded-full">
+                            ⏳ Đang tải...
+                        </span>
+                    </div>
+                    <h2 class="text-lg sm:text-xl font-black text-white">
+                        Quản Lý Mã Đơn Hàng
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-300 font-semibold mt-1 leading-relaxed">
+                        Kiểm tra SĐT khách tra cứu, khởi tạo mã đơn mặc định, gửi ảnh xuất kho và theo dõi khách đang vận chuyển.
+                    </p>
+                </div>
+
+                <div class="mt-5 pt-3.5 border-t border-sky-400/25 flex items-center justify-between">
+                    <span class="text-xs font-mono font-bold text-sky-300">madonhang.html</span>
+                    <span class="bg-sky-500 text-slate-950 font-black text-xs sm:text-sm px-4 py-2 rounded-xl shadow">
+                        Mở Trang Đơn Hàng ➔
+                    </span>
+                </div>
+            </a>
+
+            <a href="thevene.html"
+               class="nav-card group relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-600/30 via-teal-900/80 to-slate-950 border-2 border-emerald-400/70 hover:border-emerald-300 p-5 sm:p-6 flex flex-col justify-between shadow-xl">
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <div class="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-600 flex items-center justify-center text-2xl sm:text-3xl shadow-lg border border-emerald-200/50">
+                            💳
+                        </div>
+                        <span id="badgePendingCards" class="bg-rose-500/25 text-rose-200 border border-rose-400/50 text-xs font-black px-3 py-1 rounded-full">
+                            ⏳ Đang tải...
+                        </span>
+                    </div>
+                    <h2 class="text-lg sm:text-xl font-black text-white">
+                        Kiểm Tra & Duyệt Thẻ Nạp
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-300 font-semibold mt-1 leading-relaxed">
+                        Xem danh sách thẻ cào khách gửi lên, duyệt thẻ đúng / thẻ sai và tự động cộng xu quy đổi cho khách.
+                    </p>
+                </div>
+
+                <div class="mt-5 pt-3.5 border-t border-emerald-400/25 flex items-center justify-between">
+                    <span class="text-xs font-mono font-bold text-emerald-300">thevene.html</span>
+                    <span class="bg-emerald-400 text-slate-950 font-black text-xs sm:text-sm px-4 py-2 rounded-xl shadow">
+                        Mở Trang Duyệt Thẻ ➔
+                    </span>
+                </div>
+            </a>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+            <a href="anh_san_pham.html"
+               class="nav-card flex items-center justify-between bg-slate-950/85 hover:bg-slate-800/90 border border-rose-400/40 rounded-2xl px-4 py-3.5 transition">
+                <div class="flex items-center gap-3">
+                    <span class="text-2xl">🖼️</span>
+                    <div>
+                        <div class="text-sm font-black text-rose-200">Kho Tài Nguyên Ảnh SP</div>
+                        <div class="text-[11px] text-slate-400 font-bold">anh_san_pham.html • Tải ảnh máy & 20 quà</div>
+                    </div>
+                </div>
+                <span class="text-xs font-black text-rose-300">Mở ngay ➔</span>
+            </a>
+
+            <a href="game.html"
+               class="nav-card flex items-center justify-between bg-slate-950/85 hover:bg-slate-800/90 border border-amber-400/40 rounded-2xl px-4 py-3.5 transition">
+                <div class="flex items-center gap-3">
+                    <span class="text-2xl">🐉</span>
+                    <div>
+                        <div class="text-sm font-black text-amber-200">Trang Đập Trứng Rồng</div>
+                        <div class="text-[11px] text-slate-400 font-bold">index.html • Giao diện khách chơi trực tiếp</div>
+                    </div>
+                </div>
+                <span class="text-xs font-black text-amber-300">Mở ngay ➔</span>
+            </a>
+        </div>
+    </main>
+
+    <script>
+        const FIREBASE_DB_URL = "https://minh-b6bf1-default-rtdb.asia-southeast1.firebasedatabase.app";
+
+        async function loadQuickStatusBadges() {
+            try {
+                const [inqRes, ordRes, cardRes] = await Promise.all([
+                    fetch(`${FIREBASE_DB_URL}/order_inquiries.json?t=${Date.now()}`),
+                    fetch(`${FIREBASE_DB_URL}/orders.json?t=${Date.now()}`),
+                    fetch(`${FIREBASE_DB_URL}/redeem_history.json?t=${Date.now()}`)
+                ]);
+
+                const inqData = inqRes.ok ? (await inqRes.json() || {}) : {};
+                const ordData = ordRes.ok ? (await ordRes.json() || {}) : {};
+                const cardData = cardRes.ok ? (await cardRes.json() || {}) : {};
+
+                const allInquiryPhones = Object.keys(inqData);
+                const waitingOrdersCount = allInquiryPhones.filter(p => !(ordData[p] && ordData[p].orderCode)).length;
+                const pendingCardsCount = Object.values(cardData).filter(c => c && (!c.status || c.status === "pending")).length;
+
+                const orderBadge = document.getElementById("badgeWaitingOrders");
+                const cardBadge = document.getElementById("badgePendingCards");
+
+                if (orderBadge) {
+                    orderBadge.textContent = waitingOrdersCount > 0
+                        ? `🔔 ${waitingOrdersCount} đơn chờ tạo`
+                        : `✅ 0 đơn chờ`;
+                }
+                if (cardBadge) {
+                    cardBadge.textContent = pendingCardsCount > 0
+                        ? `🔔 ${pendingCardsCount} thẻ chờ duyệt`
+                        : `✅ 0 thẻ chờ`;
+                }
+            } catch (e) {}
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            loadQuickStatusBadges();
+            setInterval(loadQuickStatusBadges, 4000);
+        });
+    </script>
+
+<nav id="iosBottomAppBar"><a href="check.html" class="ios-tab-item active"><span class="ios-tab-icon">🏠</span><span>Trung Tâm</span></a><a href="madonhang.html" class="ios-tab-item"><span class="ios-tab-icon">📦</span><span>Đơn Hàng</span></a><a href="thevene.html" class="ios-tab-item"><span class="ios-tab-icon">💳</span><span>Duyệt Thẻ</span></a><a href="anh_san_pham.html" class="ios-tab-item"><span class="ios-tab-icon">🖼️</span><span>Kho Ảnh</span></a><a href="game.html" class="ios-tab-item"><span class="ios-tab-icon">🐉</span><span>Đập Trứng</span></a></nav>
+</body>
+</html>

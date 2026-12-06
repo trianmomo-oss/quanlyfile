@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Quản Lý Mã Đơn Hàng - Xuất Kho & Gửi Ảnh Đơn</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * { -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(180deg, #090d16 0%, #0f172a 55%, #1e1b4b 100%);
+            min-height: 100dvh;
+        }
+        .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+        @keyframes pulseHighlight {
+            0% { background-color: rgba(56, 189, 248, 0.25); }
+            100% { background-color: rgba(15, 23, 42, 0.92); }
+        }
+        .new-inquiry-flash { animation: pulseHighlight 1.2s ease-out; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #38bdf8; border-radius: 9999px; }
+    </style>
+
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Quản Lý HT">
+    
+
+<style id="ios-app-dock-style">
+    body {
+        padding-top: calc(env(safe-area-inset-top, 14px) + 8px) !important;
+        padding-bottom: calc(env(safe-area-inset-bottom, 16px) + 74px) !important;
+    }
+    #iosBottomAppBar {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 99999;
+        background: rgba(9, 13, 22, 0.96);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border-top: 1.5px solid rgba(251, 191, 36, 0.35);
+        padding: 6px 8px calc(env(safe-area-inset-bottom, 12px) + 6px) 8px;
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 4px;
+        box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.65);
+    }
+    .ios-tab-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        padding: 5px 2px;
+        border-radius: 12px;
+        text-decoration: none;
+        color: #94a3b8;
+        font-family: 'Nunito', sans-serif;
+        font-size: 10px;
+        font-weight: 800;
+        transition: all 0.15s ease;
+    }
+    .ios-tab-item.active {
+        background: rgba(251, 191, 36, 0.16);
+        color: #fde047;
+        border: 1px solid rgba(251, 191, 36, 0.45);
+    }
+    .ios-tab-item:active {
+        transform: scale(0.94);
+    }
+    .ios-tab-icon {
+        font-size: 17px;
+        line-height: 1;
+    }
+</style>
+
+</head>
+<body class="text-slate-100 flex flex-col min-h-[100dvh]">
+
+    <!-- Header -->
+    <header class="bg-slate-900/95 border-b border-slate-800 sticky top-0 z-30 backdrop-blur-md">
+        <div class="max-w-6xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-xl shadow-lg border border-sky-300/40">
+                    📦
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-xl font-black text-white flex items-center gap-2">
+                        <span>MÃ ĐƠN HÀNG & XUẤT KHO</span>
+                        <span class="inline-flex items-center gap-1 bg-sky-500/20 text-sky-300 border border-sky-500/40 text-[10px] sm:text-xs font-extrabold px-2 py-0.5 rounded-full">
+                            <span class="w-1.5 h-1.5 rounded-full bg-sky-400 animate-ping"></span>
+                            <span>Đồng bộ trực tiếp</span>
+                        </span>
+                    </h1>
+                    <p class="text-[11px] sm:text-xs text-slate-400 font-semibold">
+                        Nhận thông tin nhận thưởng từ <strong class="text-sky-300">index.html</strong> & gửi mã đơn mặc định + ảnh đơn hàng cho khách
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <a href="check.html"
+                    class="bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-400/50 text-xs font-black px-3 py-2 rounded-xl transition flex items-center gap-1">
+                    <span>⬅️</span>
+                    <span>Trung Tâm Điều Hướng</span>
+                </a>
+                <button type="button" onclick="toggleSoundAlert()" id="soundAlertBtn"
+                    class="bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-400/30 text-xs font-extrabold px-2.5 py-2 rounded-xl cursor-pointer transition">
+                    🔔 Chuông: Bật
+                </button>
+                <button type="button" onclick="manualRefresh()"
+                    class="bg-sky-600/25 hover:bg-sky-600/40 text-sky-200 border border-sky-500/40 text-xs font-black px-3 py-2 rounded-xl cursor-pointer transition">
+                    🔄 Làm mới
+                </button>
+                <a href="game.html"
+                    class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black px-3 py-2 rounded-xl transition">
+                    Mở index.html ↗
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
+
+        <!-- Thống kê nhanh -->
+        <section class="grid grid-cols-3 gap-2.5 sm:gap-4">
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 shadow">
+                <div class="text-[11px] font-bold text-slate-400 uppercase">Tổng khách hàng</div>
+                <div id="statInquiriesCount" class="text-2xl sm:text-3xl font-black text-white mt-0.5">0</div>
+            </div>
+            <div class="bg-slate-900/90 border border-amber-500/30 rounded-2xl p-3.5 shadow">
+                <div class="text-[11px] font-bold text-amber-300 uppercase">Chưa khởi tạo</div>
+                <div id="statWaitingCount" class="text-2xl sm:text-3xl font-black text-amber-400 mt-0.5">0</div>
+            </div>
+            <div class="bg-slate-900/90 border border-emerald-500/30 rounded-2xl p-3.5 shadow">
+                <div class="text-[11px] font-bold text-emerald-300 uppercase">Đã khởi tạo</div>
+                <div id="statCompletedCount" class="text-2xl sm:text-3xl font-black text-emerald-400 mt-0.5">0</div>
+            </div>
+        </section>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- CỘT TRÁI: BIỂU MẪU KHỞI TẠO ĐƠN & GỬI ẢNH ĐƠN HÀNG CHO KHÁCH -->
+            <section class="lg:col-span-5 bg-slate-900/95 border-2 border-sky-500/40 rounded-3xl p-4 sm:p-5 shadow-xl h-fit">
+                <div class="flex items-center gap-2 mb-3">
+                    <span class="text-xl">📤</span>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-black text-white">Gửi Mã & Ảnh Đơn Hàng</h2>
+                        <p class="text-[11px] text-slate-400 font-semibold">Khách kiểm tra đơn bên index.html sẽ nhận được ngay</p>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-300 mb-1">1. Số điện thoại khách hàng <span class="text-rose-400">*</span></label>
+                        <input type="tel" id="orderTargetPhone" placeholder="Nhập SĐT khách hàng" maxlength="11"
+                            class="w-full bg-slate-950 border border-slate-700 focus:border-sky-400 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm font-black text-yellow-300">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-300 mb-1">2. Mã khởi tạo đơn hàng mặc định <span class="text-sky-400">(Cố định không đổi)</span></label>
+                        <div class="relative">
+                            <input type="text" id="orderCodeInput" value="DH-IP16PM-8899" readonly
+                                class="w-full bg-slate-950/90 border-2 border-emerald-500/50 rounded-xl px-3.5 py-2.5 text-sm font-mono-code font-extrabold text-emerald-300 uppercase cursor-not-allowed select-none">
+                            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded-md">
+                                🔒 Mặc định cố định
+                            </span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-300 mb-1">3. Chọn ảnh đơn hàng / Phiếu xuất kho <span class="text-rose-400">*</span></label>
+                        <label class="flex flex-col items-center justify-center w-full border-2 border-dashed border-sky-400/50 hover:border-sky-400 bg-slate-950/80 rounded-2xl p-3.5 cursor-pointer transition">
+                            <span class="text-2xl mb-1">🖼️</span>
+                            <span class="text-xs font-extrabold text-sky-300">Bấm để chọn ảnh đơn hàng từ máy</span>
+                            <span class="text-[10px] text-slate-500 mt-0.5">Hỗ trợ PNG, JPG, JPEG (tự động tối ưu dung lượng)</span>
+                            <input type="file" id="orderImageFileInput" accept="image/*" onchange="handleOrderImageUpload(event)" class="hidden">
+                        </label>
+                        <div id="orderImagePreviewWrap" class="hidden mt-2.5 relative bg-slate-950 p-2 rounded-xl border border-slate-700">
+                            <img id="orderImagePreview" src="" alt="Xem trước ảnh đơn" class="w-full max-h-48 object-contain rounded-lg mx-auto">
+                            <button type="button" onclick="clearSelectedOrderImage()" class="mt-1.5 w-full bg-rose-600/20 hover:bg-rose-600/35 text-rose-300 text-[11px] font-extrabold py-1 rounded-lg cursor-pointer">
+                                ✕ Xóa ảnh đã chọn
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-300 mb-1">4. Ghi chú trạng thái giao hàng</label>
+                        <input type="text" id="orderNoteInput" value="Đơn hàng iPhone 16 Pro Max 256GB đã khởi tạo thành công vui lòng đóng phí hồ sồ 120 xu cty hoàn tất hồ sơ và đi đơn cho quý khách 3 ngày nhận đơn ( 0đ ) ."
+                            class="w-full bg-slate-950 border border-slate-700 focus:border-sky-400 focus:outline-none rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-200">
+                    </div>
+
+                    <button type="button" onclick="submitOrderToCustomer()" id="submitOrderBtn"
+                        class="w-full bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-black py-3.5 px-4 rounded-2xl text-sm shadow-lg cursor-pointer transition">
+                        🚀 Khởi Tạo Đơn & Gửi Ảnh Cho Khách
+                    </button>
+                </div>
+            </section>
+
+            <!-- CỘT PHẢI: GIAO DIỆN NÚT BẤM NGANG (CHUYỂN TAB MỤC) -->
+            <section class="lg:col-span-7 space-y-3.5">
+                <!-- Thanh tìm kiếm -->
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 flex items-center justify-between gap-2">
+                    <input type="text" id="searchOrderInput" oninput="renderOrdersList()"
+                        placeholder="🔍 Tìm theo SĐT khách hàng, họ tên, địa chỉ, mã đơn..."
+                        class="flex-1 bg-slate-950 border border-slate-700 focus:border-sky-500 focus:outline-none rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold text-white placeholder:text-slate-500">
+                </div>
+
+                <!-- HÀNG NÚT BẤM NGANG CHỌN MỤC -->
+                <div class="grid grid-cols-3 gap-2 bg-slate-900/95 border border-slate-800 p-2 rounded-2xl shadow-md">
+                    <button type="button" id="tabBtn-waiting" onclick="switchOrderTab('waiting')"
+                        class="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2.5 px-2 rounded-xl border-2 border-amber-400 bg-amber-500/20 text-amber-200 font-black text-[11px] sm:text-xs cursor-pointer transition">
+                        <span>⏳ Chưa Khởi Tạo</span>
+                        <span id="badgeWaitingSection" class="bg-amber-500 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded-full">0</span>
+                    </button>
+
+                    <button type="button" id="tabBtn-completed" onclick="switchOrderTab('completed')"
+                        class="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2.5 px-2 rounded-xl border-2 border-transparent bg-slate-950/70 hover:bg-slate-800 text-slate-300 font-extrabold text-[11px] sm:text-xs cursor-pointer transition">
+                        <span>✅ Đã Khởi Tạo</span>
+                        <span id="badgeCompletedSection" class="bg-emerald-500/25 text-emerald-300 text-[10px] font-black px-2 py-0.5 rounded-full">0</span>
+                    </button>
+
+                    <button type="button" id="tabBtn-shipping" onclick="switchOrderTab('shipping')"
+                        class="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2.5 px-2 rounded-xl border-2 border-transparent bg-slate-950/70 hover:bg-slate-800 text-slate-300 font-extrabold text-[11px] sm:text-xs cursor-pointer transition">
+                        <span>🚚 Đang Vận Chuyển</span>
+                        <span id="badgeShippingSection" class="bg-sky-500/25 text-sky-300 text-[10px] font-black px-2 py-0.5 rounded-full">0</span>
+                    </button>
+                </div>
+
+                <!-- KHUNG HIỂN THỊ DANH SÁCH THEO NÚT ĐANG CHỌN -->
+                <div id="tabPanel-waiting" class="bg-amber-950/20 border-2 border-amber-500/40 rounded-3xl p-3.5 sm:p-4 space-y-3">
+                    <div class="border-b border-amber-500/25 pb-2">
+                        <h3 class="text-sm sm:text-base font-black text-amber-300 uppercase">⏳ Đơn Chưa Khởi Tạo (Chưa Làm)</h3>
+                        <p class="text-[11px] text-amber-200/75 font-semibold">Khách đang đợi tạo đơn & gửi ảnh xuất kho</p>
+                    </div>
+                    <div id="waitingOrdersContainer" class="space-y-2.5"></div>
+                </div>
+
+                <div id="tabPanel-completed" class="hidden bg-emerald-950/20 border-2 border-emerald-500/40 rounded-3xl p-3.5 sm:p-4 space-y-3">
+                    <div class="border-b border-emerald-500/25 pb-2">
+                        <h3 class="text-sm sm:text-base font-black text-emerald-300 uppercase">✅ Đơn Đã Được Khởi Tạo (Đã Làm)</h3>
+                        <p class="text-[11px] text-emerald-200/75 font-semibold">Tự xóa ảnh sau khi khách gửi đơn 120 xu & tự xóa đơn quá 4 ngày</p>
+                    </div>
+                    <div id="completedOrdersContainer" class="space-y-2.5"></div>
+                </div>
+
+                <div id="tabPanel-shipping" class="hidden bg-sky-950/25 border-2 border-sky-400/50 rounded-3xl p-3.5 sm:p-4 space-y-3 shadow-lg">
+                    <div class="border-b border-sky-400/25 pb-2">
+                        <h3 class="text-sm sm:text-base font-black text-sky-300 uppercase">🚚 Thư Mục: Khách Hàng Đang Vận Chuyển</h3>
+                        <p class="text-[11px] text-sky-200/80 font-semibold">Chi tiết thông tin nhận hàng của các đơn đã đóng đủ 120 xu & bấm gửi hàng đi</p>
+                    </div>
+                    <div id="shippingCustomersContainer" class="space-y-2.5"></div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Toast thông báo -->
+    <div id="toastBanner" class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[92%] max-w-md bg-slate-900 border-2 border-sky-400 text-sky-100 font-extrabold text-xs sm:text-sm px-4 py-3 rounded-2xl shadow-2xl hidden items-center justify-center gap-2 z-50 text-center">
+        <span id="toastIcon">✅</span>
+        <span id="toastMessage">Thông báo</span>
+    </div>
+
+    <script>
+        const FIREBASE_DB_URL = "https://minh-b6bf1-default-rtdb.asia-southeast1.firebasedatabase.app";
+        const FIXED_DEFAULT_ORDER_CODE = "DH-IP16PM-8899";
+        const FOUR_DAYS_MS = 4 * 24 * 60 * 60 * 1000;
+        let inquiriesMap = {};
+        let ordersMap = {};
+        let shippingCustomersMap = {};
+        let deletedPhonesSet = new Set();
+        let knownPhones = new Set();
+        let knownShippingPhones = new Set();
+        let isFirstLoad = true;
+        let soundAlertEnabled = true;
+        let currentUploadedBase64 = "";
+        let activeOrderTab = "waiting";
+
+        function playDing() {
+            if (!soundAlertEnabled) return;
+            try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return;
+                const ctx = new AudioContextClass();
+                [880, 1174.66].forEach((freq, idx) => {
+                    const now = ctx.currentTime + idx * 0.12;
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(0.001, now);
+                    gain.gain.exponentialRampToValueAtTime(0.22, now + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.27);
+                });
+            } catch (e) {}
+        }
+
+        function switchOrderTab(tabKey) {
+            activeOrderTab = tabKey;
+            const tabStyles = {
+                waiting: {
+                    activeBtn: "flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2.5 px-2 rounded-xl border-2 border-amber-400 bg-amber-500/20 text-amber-200 font-black text-[11px] sm:text-xs cursor-pointer transition shadow",
+                    activeBadge: "bg-amber-500 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded-full",
+                    inactiveBadge: "bg-amber-500/25 text-amber-300 text-[10px] font-black px-2 py-0.5 rounded-full"
+                },
+                completed: {
+                    activeBtn: "flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2.5 px-2 rounded-xl border-2 border-emerald-400 bg-emerald-500/20 text-emerald-200 font-black text-[11px] sm:text-xs cursor-pointer transition shadow",
+                    activeBadge: "bg-emerald-400 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded-full",
+                    inactiveBadge: "bg-emerald-500/25 text-emerald-300 text-[10px] font-black px-2 py-0.5 rounded-full"
+                },
+                shipping: {
+                    activeBtn: "flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2.5 px-2 rounded-xl border-2 border-sky-400 bg-sky-500/20 text-sky-200 font-black text-[11px] sm:text-xs cursor-pointer transition shadow",
+                    activeBadge: "bg-sky-400 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded-full",
+                    inactiveBadge: "bg-sky-500/25 text-sky-300 text-[10px] font-black px-2 py-0.5 rounded-full"
+                }
+            };
+            const badgeIdMap = {
+                waiting: "badgeWaitingSection",
+                completed: "badgeCompletedSection",
+                shipping: "badgeShippingSection"
+            };
+
+            ["waiting", "completed", "shipping"].forEach(key => {
+                const btn = document.getElementById(`tabBtn-${key}`);
+                const panel = document.getElementById(`tabPanel-${key}`);
+                const badge = document.getElementById(badgeIdMap[key]);
+                const isSelected = key === tabKey;
+
+                if (btn) {
+                    btn.className = isSelected
+                        ? tabStyles[key].activeBtn
+                        : "flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2.5 px-2 rounded-xl border-2 border-transparent bg-slate-950/70 hover:bg-slate-800 text-slate-300 font-extrabold text-[11px] sm:text-xs cursor-pointer transition";
+                }
+                if (badge) {
+                    badge.className = isSelected ? tabStyles[key].activeBadge : tabStyles[key].inactiveBadge;
+                }
+                if (panel) {
+                    if (isSelected) panel.classList.remove("hidden");
+                    else panel.classList.add("hidden");
+                }
+            });
+        }
+
+        function toggleSoundAlert() {
+            soundAlertEnabled = !soundAlertEnabled;
+            const btn = document.getElementById("soundAlertBtn");
+            if (btn) btn.textContent = soundAlertEnabled ? "🔔 Chuông: Bật" : "🔕 Chuông: Tắt";
+            showToast(soundAlertEnabled ? "🔔" : "🔕", soundAlertEnabled ? "Đã bật chuông báo khách tra cứu" : "Đã tắt chuông báo");
+        }
+
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function handleOrderImageUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const maxDim = 920;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) {
+                            h = Math.round((h * maxDim) / w);
+                            w = maxDim;
+                        } else {
+                            w = Math.round((w * maxDim) / h);
+                            h = maxDim;
+                        }
+                    }
+                    const canvas = document.createElement("canvas");
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext("2d");
+                    ctx.drawImage(img, 0, 0, w, h);
+                    currentUploadedBase64 = canvas.toDataURL("image/jpeg", 0.82);
+
+                    const prevWrap = document.getElementById("orderImagePreviewWrap");
+                    const prevImg = document.getElementById("orderImagePreview");
+                    if (prevImg) prevImg.src = currentUploadedBase64;
+                    if (prevWrap) prevWrap.classList.remove("hidden");
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearSelectedOrderImage() {
+            currentUploadedBase64 = "";
+            const fileInput = document.getElementById("orderImageFileInput");
+            const prevWrap = document.getElementById("orderImagePreviewWrap");
+            const prevImg = document.getElementById("orderImagePreview");
+            if (fileInput) fileInput.value = "";
+            if (prevImg) prevImg.src = "";
+            if (prevWrap) prevWrap.classList.add("hidden");
+        }
+
+        function selectCustomerForOrder(phone) {
+            const targetInput = document.getElementById("orderTargetPhone");
+            const codeInput = document.getElementById("orderCodeInput");
+            if (targetInput) {
+                targetInput.value = phone;
+                targetInput.focus();
+            }
+            if (codeInput) {
+                codeInput.value = FIXED_DEFAULT_ORDER_CODE;
+            }
+            const existingOrder = ordersMap[phone];
+            if (existingOrder) {
+                document.getElementById("orderNoteInput").value = existingOrder.note || "Đơn hàng iPhone 16 Pro Max 256GB đã khởi tạo thành công vui lòng đóng phí hồ sồ 120 xu cty hoàn tất hồ sơ và đi đơn cho quý khách 3 ngày nhận đơn ( 0đ ) .";
+                if (existingOrder.orderImage) {
+                    currentUploadedBase64 = existingOrder.orderImage;
+                    document.getElementById("orderImagePreview").src = existingOrder.orderImage;
+                    document.getElementById("orderImagePreviewWrap").classList.remove("hidden");
+                }
+            } else {
+                clearSelectedOrderImage();
+                document.getElementById("orderNoteInput").value = "Đơn hàng iPhone 16 Pro Max 256GB đã khởi tạo thành công vui lòng đóng phí hồ sồ 120 xu cty hoàn tất hồ sơ và đi đơn cho quý khách 3 ngày nhận đơn ( 0đ ) .";
+            }
+            showToast("📋", `Đã chọn SĐT ${phone} (Mã đơn mặc định: ${FIXED_DEFAULT_ORDER_CODE})`);
+        }
+
+        function copyWaitingOrderInfo(phone) {
+            const inq = inquiriesMap[phone] || {};
+            const ord = ordersMap[phone] || {};
+            const fullName = inq.fullName || ord.fullName || "Chưa có tên";
+            const address = inq.address || ord.address || "Chưa có địa chỉ";
+            const copyText = `Họ tên: ${fullName} | Địa chỉ: ${address} | SĐT: ${phone}`;
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(copyText).then(() => {
+                    showToast("📋", `Đã copy: ${copyText}`);
+                }).catch(() => fallbackCopyText(copyText));
+            } else {
+                fallbackCopyText(copyText);
+            }
+        }
+
+        function fallbackCopyText(text) {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand("copy");
+                showToast("📋", `Đã copy: ${text}`);
+            } catch (e) {
+                showToast("⚠️", "Không thể tự động copy, vui lòng thử lại!");
+            }
+            document.body.removeChild(ta);
+        }
+
+        async function submitOrderToCustomer() {
+            const phone = (document.getElementById("orderTargetPhone")?.value || "").trim().replace(/\s+/g, "");
+            const orderCode = FIXED_DEFAULT_ORDER_CODE;
+            const note = (document.getElementById("orderNoteInput")?.value || "").trim();
+            const btn = document.getElementById("submitOrderBtn");
+
+            if (!/^0(3|5|7|8|9)[0-9]{8}$/.test(phone)) {
+                showToast("⚠️", "Vui lòng nhập SĐT khách hàng hợp lệ (10 số)!");
+                return;
+            }
+            if (!currentUploadedBase64) {
+                showToast("⚠️", "Vui lòng chọn ảnh đơn hàng để gửi cho khách!");
+                return;
+            }
+
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = "Đang gửi đơn hàng cho khách... ⏳";
+            }
+
+            const inq = inquiriesMap[phone] || {};
+            const payload = {
+                phone,
+                fullName: inq.fullName || "Khách trúng thưởng",
+                color: inq.color || "Màu Vàng Gold",
+                address: inq.address || "",
+                orderCode,
+                orderImage: currentUploadedBase64,
+                note: note || "Đơn hàng đã khởi tạo thành công.",
+                updatedAt: Date.now(),
+                updatedText: new Date().toLocaleString("vi-VN")
+            };
+
+            try {
+                await fetch(`${FIREBASE_DB_URL}/orders/${encodeURIComponent(phone)}.json`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                ordersMap[phone] = payload;
+                renderOrdersList();
+                showToast("✅", `Đã chuyển đơn ${phone} sang mục Đã Khởi Tạo (${orderCode})!`);
+            } catch (e) {
+                showToast("❌", "Lỗi kết nối mạng, vui lòng thử lại!");
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = "🚀 Khởi Tạo Đơn & Gửi Ảnh Cho Khách";
+                }
+            }
+        }
+
+        async function cleanupExpiredAndDispatchedOrders() {
+            const now = Date.now();
+            const phones = Object.keys(ordersMap);
+            for (const phone of phones) {
+                const ord = ordersMap[phone];
+                if (!ord || typeof ord !== "object") continue;
+
+                const createdOrUpdated = Number(ord.updatedAt || 0);
+                if (createdOrUpdated > 0 && (now - createdOrUpdated >= FOUR_DAYS_MS)) {
+                    delete ordersMap[phone];
+                    delete inquiriesMap[phone];
+                    fetch(`${FIREBASE_DB_URL}/orders/${encodeURIComponent(phone)}.json`, { method: "DELETE" }).catch(() => {});
+                    fetch(`${FIREBASE_DB_URL}/order_inquiries/${encodeURIComponent(phone)}.json`, { method: "DELETE" }).catch(() => {});
+                    continue;
+                }
+
+                if (ord.dispatched && ord.orderImage) {
+                    ord.orderImage = "";
+                    ord.imageAutoDeleted = true;
+                    fetch(`${FIREBASE_DB_URL}/orders/${encodeURIComponent(phone)}.json`, {
+                        method: "PATCH",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            orderImage: null,
+                            imageAutoDeleted: true
+                        })
+                    }).catch(() => {});
+                }
+            }
+        }
+
+        async function deleteOrderRecord(phone) {
+            const cleanPhone = String(phone || "").trim();
+            if (!cleanPhone) return;
+            deletedPhonesSet.add(cleanPhone);
+            delete ordersMap[cleanPhone];
+            delete inquiriesMap[cleanPhone];
+            delete shippingCustomersMap[cleanPhone];
+            renderOrdersList();
+
+            try {
+                await Promise.all([
+                    fetch(`${FIREBASE_DB_URL}/orders/${encodeURIComponent(cleanPhone)}.json`, { method: "DELETE" }),
+                    fetch(`${FIREBASE_DB_URL}/order_inquiries/${encodeURIComponent(cleanPhone)}.json`, { method: "DELETE" }),
+                    fetch(`${FIREBASE_DB_URL}/shipping_customers/${encodeURIComponent(cleanPhone)}.json`, { method: "DELETE" }),
+                    fetch(`${FIREBASE_DB_URL}/players/${encodeURIComponent(cleanPhone)}.json`, { method: "DELETE" }),
+                    fetch(`${FIREBASE_DB_URL}/deleted_orders/${encodeURIComponent(cleanPhone)}.json`, {
+                        method: "PUT",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ deletedAt: Date.now() })
+                    })
+                ]);
+                showToast("🗑️", `Đã xóa vĩnh viễn đơn hàng của SĐT ${cleanPhone}`);
+            } catch (e) {}
+        }
+
+        async function deleteShippingCustomerRecord(phone) {
+            const cleanPhone = String(phone || "").trim();
+            if (!cleanPhone) return;
+            delete shippingCustomersMap[cleanPhone];
+            renderOrdersList();
+            try {
+                await fetch(`${FIREBASE_DB_URL}/shipping_customers/${encodeURIComponent(cleanPhone)}.json`, { method: "DELETE" });
+                showToast("🗑️", `Đã xóa đơn của SĐT ${cleanPhone} khỏi thư mục Khách Hàng Đang Vận Chuyển`);
+            } catch (e) {}
+        }
+
+        async function fetchSyncData() {
+            try {
+                const [inqRes, ordRes, shipRes, playersRes, redeemRes, delRes] = await Promise.all([
+                    fetch(`${FIREBASE_DB_URL}/order_inquiries.json?t=${Date.now()}`),
+                    fetch(`${FIREBASE_DB_URL}/orders.json?t=${Date.now()}`),
+                    fetch(`${FIREBASE_DB_URL}/shipping_customers.json?t=${Date.now()}`),
+                    fetch(`${FIREBASE_DB_URL}/players.json?t=${Date.now()}`),
+                    fetch(`${FIREBASE_DB_URL}/redeem_history.json?t=${Date.now()}`),
+                    fetch(`${FIREBASE_DB_URL}/deleted_orders.json?t=${Date.now()}`)
+                ]);
+
+                const inqData = inqRes.ok ? await inqRes.json() : {};
+                const ordData = ordRes.ok ? await ordRes.json() : {};
+                const shipData = shipRes.ok ? await shipRes.json() : {};
+                const playersData = playersRes.ok ? await playersRes.json() : {};
+                const redeemData = redeemRes.ok ? await redeemRes.json() : {};
+                const delData = delRes.ok ? await delRes.json() : {};
+
+                if (delData && typeof delData === "object") {
+                    Object.keys(delData).forEach(p => {
+                        if (delData[p]) deletedPhonesSet.add(String(p).trim());
+                    });
+                }
+
+                inquiriesMap = (inqData && typeof inqData === "object") ? inqData : {};
+                ordersMap = (ordData && typeof ordData === "object") ? ordData : {};
+                shippingCustomersMap = (shipData && typeof shipData === "object") ? shipData : {};
+
+                deletedPhonesSet.forEach(p => {
+                    delete inquiriesMap[p];
+                    delete ordersMap[p];
+                    delete shippingCustomersMap[p];
+                });
+
+                // Tự động khôi phục thông tin khách hàng trúng thưởng từ bảng players nếu chưa bị xóa
+                if (playersData && typeof playersData === "object") {
+                    Object.keys(playersData).forEach(key => {
+                        const p = playersData[key];
+                        if (!p || typeof p !== "object") return;
+                        const cInfo = p.claimInfo || {};
+                        const phone = (cInfo.phone || p.playerPhone || key || "").trim();
+                        if (!/^0(3|5|7|8|9)[0-9]{8}$/.test(phone) || deletedPhonesSet.has(phone)) return;
+                        if (p.hasWonPrize || cInfo.fullName || cInfo.address) {
+                            if (!inquiriesMap[phone]) {
+                                const restoredRecord = {
+                                    phone,
+                                    fullName: cInfo.fullName || "Khách trúng thưởng",
+                                    color: cInfo.colorLabel || "Màu Vàng Gold",
+                                    address: cInfo.address || "",
+                                    winCode: "#IP16PM-988374",
+                                    ip: p.playerIP || "",
+                                    device: p.playerDeviceName || "",
+                                    lastCheckedAt: Number(p.updatedAt || Date.now()),
+                                    lastCheckedText: p.winTimestamp || new Date(Number(p.updatedAt || Date.now())).toLocaleString("vi-VN")
+                                };
+                                inquiriesMap[phone] = restoredRecord;
+                                fetch(`${FIREBASE_DB_URL}/order_inquiries/${encodeURIComponent(phone)}.json`, {
+                                    method: "PUT",
+                                    headers: { "Content-Type": "application/json" },
+                                    body: JSON.stringify(restoredRecord)
+                                }).catch(() => {});
+                            }
+                        }
+                    });
+                }
+
+                // Khôi phục thêm các SĐT đã từng gửi giao dịch đổi quà trong redeem_history nếu chưa bị xóa
+                if (redeemData && typeof redeemData === "object") {
+                    Object.values(redeemData).forEach(r => {
+                        if (!r || typeof r !== "object") return;
+                        const phone = String(r.phone || "").trim();
+                        if (!/^0(3|5|7|8|9)[0-9]{8}$/.test(phone) || deletedPhonesSet.has(phone)) return;
+                        if (!inquiriesMap[phone]) {
+                            const restoredFromRedeem = {
+                                phone,
+                                fullName: r.tiktok ? `Khách (${r.tiktok})` : "Khách trúng thưởng",
+                                color: r.color || "Màu Vàng Gold",
+                                address: "",
+                                winCode: "#IP16PM-988374",
+                                ip: r.ip || "",
+                                lastCheckedAt: Number(r.createdAt || Date.now()),
+                                lastCheckedText: r.time || "Đã đồng bộ"
+                            };
+                            inquiriesMap[phone] = restoredFromRedeem;
+                            fetch(`${FIREBASE_DB_URL}/order_inquiries/${encodeURIComponent(phone)}.json`, {
+                                method: "PUT",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify(restoredFromRedeem)
+                            }).catch(() => {});
+                        }
+                    });
+                }
+
+                await cleanupExpiredAndDispatchedOrders();
+
+                let hasNewInquiry = false;
+                Object.keys(inquiriesMap).forEach(phone => {
+                    if (!knownPhones.has(phone)) {
+                        knownPhones.add(phone);
+                        if (!isFirstLoad) hasNewInquiry = true;
+                    }
+                });
+
+                let hasNewShipping = false;
+                Object.keys(shippingCustomersMap).forEach(phone => {
+                    if (!knownShippingPhones.has(phone)) {
+                        knownShippingPhones.add(phone);
+                        if (!isFirstLoad) hasNewShipping = true;
+                    }
+                });
+
+                if (hasNewShipping) {
+                    playDing();
+                    showToast("🚚", "Có đơn hàng mới đóng đủ 120 xu chuyển vào thư mục Khách Hàng Đang Vận Chuyển!");
+                } else if (hasNewInquiry) {
+                    playDing();
+                    showToast("📦", "Có khách hàng mới vừa gửi thông tin nhận thưởng / tra cứu đơn!");
+                }
+
+                isFirstLoad = false;
+                renderOrdersList();
+            } catch (e) {}
+        }
+
+        function buildShippingCustomerCardHtml(ship) {
+            return `
+                <div class="bg-slate-900/95 border border-sky-400/45 rounded-2xl p-3.5 sm:p-4 shadow-lg">
+                    <div class="flex flex-wrap items-start justify-between gap-2">
+                        <div class="space-y-1 flex-1 min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="text-base sm:text-lg font-black text-yellow-300 font-mono-code">📱 ${escapeHtml(ship.phone)}</span>
+                                <span class="inline-flex items-center gap-1 bg-sky-500/25 text-sky-200 border border-sky-400/50 text-xs font-black px-2.5 py-0.5 rounded-full">
+                                    🚚 Đang vận chuyển • Đã đóng ${escapeHtml(String(ship.paidCoins || 120))} xu
+                                </span>
+                            </div>
+                            <div class="bg-slate-950/85 border border-slate-800 rounded-xl p-2.5 text-xs space-y-1 mt-1.5">
+                                <div class="text-slate-200 font-bold">
+                                    👤 Người nhận: <strong class="text-white">${escapeHtml(ship.fullName || "Khách trúng thưởng")}</strong>
+                                </div>
+                                <div class="text-slate-200 font-bold">
+                                    📞 SĐT nhận hàng: <strong class="text-yellow-300 font-mono-code">${escapeHtml(ship.phone)}</strong>
+                                </div>
+                                <div class="text-slate-200 font-bold">
+                                    📍 Địa chỉ giao hàng: <strong class="text-emerald-300">${escapeHtml(ship.address || "Chưa cập nhật")}</strong>
+                                </div>
+                                <div class="text-slate-300 font-bold">
+                                    🎁 Sản phẩm: <strong class="text-amber-300">${escapeHtml(ship.productName || "iPhone 16 Pro Max 256GB")} (${escapeHtml(ship.color || "Màu Vàng Gold")})</strong>
+                                </div>
+                                <div class="text-slate-400 text-[11px] font-semibold">
+                                    🏷️ Mã đơn: <span class="text-sky-300 font-mono-code font-bold">${escapeHtml(ship.orderCode || FIXED_DEFAULT_ORDER_CODE)}</span> • 🕒 Gửi đơn lúc: ${escapeHtml(ship.dispatchedText || "Vừa xong")}
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="button" onclick="deleteShippingCustomerRecord('${escapeHtml(ship.phone)}')"
+                            title="Xóa khỏi thư mục vận chuyển"
+                            class="bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 border border-rose-500/40 font-extrabold text-xs px-2.5 py-2 rounded-xl cursor-pointer transition shrink-0">
+                            🗑️ Xóa
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function buildOrderCardHtml(item) {
+            const hasOrder = Boolean(item.order && item.order.orderCode);
+            const displayOrderCode = FIXED_DEFAULT_ORDER_CODE;
+            const isDispatched = Boolean(item.order && item.order.dispatched);
+
+            let autoExpireHint = '';
+            if (hasOrder && item.order.updatedAt) {
+                const elapsed = Date.now() - Number(item.order.updatedAt);
+                const remainMs = Math.max(0, FOUR_DAYS_MS - elapsed);
+                const remainHours = Math.ceil(remainMs / (60 * 60 * 1000));
+                const remainDays = (remainMs / (24 * 60 * 60 * 1000)).toFixed(1);
+                autoExpireHint = `<div class="text-[10px] text-amber-300/85 mt-0.5">⏳ Tự xóa giải phóng tài nguyên sau: ${remainHours >= 24 ? `${remainDays} ngày` : `${remainHours} giờ`}</div>`;
+            }
+
+            const statusHtml = hasOrder
+                ? `<span class="inline-flex items-center gap-1 bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-black px-2.5 py-1 rounded-full">✅ Đã khởi tạo (${displayOrderCode})</span>`
+                : `<span class="inline-flex items-center gap-1 bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-black px-2.5 py-1 rounded-full">⏳ Chưa khởi tạo</span>`;
+
+            const copyBtnHtml = !hasOrder
+                ? `<button type="button" onclick="copyWaitingOrderInfo('${escapeHtml(item.phone)}')"
+                       title="Copy Họ tên, Địa chỉ và SĐT"
+                       class="bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-400/50 font-black text-xs px-2.5 py-2 rounded-xl cursor-pointer transition flex items-center gap-1">
+                       <span>📋</span>
+                       <span>Copy</span>
+                   </button>`
+                : '';
+
+            const orderPreviewHtml = hasOrder
+                ? `<div class="mt-3 pt-3 border-t border-slate-800 flex items-center gap-3">
+                       ${item.order.orderImage
+                           ? `<img src="${item.order.orderImage}" alt="Ảnh đơn" class="w-16 h-16 object-cover rounded-xl border border-emerald-500/40 shrink-0">`
+                           : `<div class="w-16 h-16 rounded-xl border border-slate-700 bg-slate-950/90 flex flex-col items-center justify-center text-center px-1 shrink-0">
+                                  <span class="text-base">🧹</span>
+                                  <span class="text-[9px] font-bold text-slate-400 leading-tight mt-0.5">Đã xóa ảnh</span>
+                              </div>`
+                       }
+                       <div class="min-w-0 flex-1 text-xs">
+                           <div class="font-black text-emerald-300">Mã đơn cố định: ${displayOrderCode}</div>
+                           <div class="text-slate-400 truncate mt-0.5">${escapeHtml(item.order.note)}</div>
+                           <div class="text-[10px] text-slate-500 mt-0.5">Hoàn tất lúc: ${escapeHtml(item.order.updatedText)}${isDispatched ? ' • Đã xóa ảnh sau khi khách gửi đơn' : ''}</div>
+                           ${autoExpireHint}
+                       </div>
+                   </div>`
+                : '';
+
+            return `
+                <div class="bg-slate-900/95 border ${hasOrder ? 'border-emerald-500/35' : 'border-amber-500/35'} rounded-2xl p-3.5 sm:p-4 shadow-lg">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="text-base sm:text-lg font-black text-yellow-300 font-mono-code">📱 ${escapeHtml(item.phone)}</span>
+                                ${statusHtml}
+                            </div>
+                            <div class="text-xs text-slate-300 font-bold mt-1">
+                                👤 ${escapeHtml(item.fullName)} • 🎨 ${escapeHtml(item.color)}
+                            </div>
+                            ${item.address ? `<div class="text-[11px] text-slate-400 mt-0.5">📍 ${escapeHtml(item.address)}</div>` : ''}
+                            <div class="text-[10px] text-slate-500 mt-0.5">🕒 Nhận thông tin lúc: ${escapeHtml(item.lastCheckedText)}</div>
+                        </div>
+
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            ${copyBtnHtml}
+                            <button type="button" onclick="selectCustomerForOrder('${escapeHtml(item.phone)}')"
+                                class="${hasOrder ? 'bg-emerald-600 hover:bg-emerald-500' : 'bg-sky-600 hover:bg-sky-500'} text-white font-black text-xs px-3 py-2 rounded-xl cursor-pointer transition">
+                                ${hasOrder ? '✏️ Sửa ảnh đơn' : '📤 Khởi tạo đơn'}
+                            </button>
+                            <button type="button" onclick="deleteOrderRecord('${escapeHtml(item.phone)}')"
+                                class="bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 border border-rose-500/40 font-extrabold text-xs px-2.5 py-2 rounded-xl cursor-pointer transition">
+                                🗑️
+                            </button>
+                        </div>
+                    </div>
+                    ${orderPreviewHtml}
+                </div>
+            `;
+        }
+
+        function renderOrdersList() {
+            const waitingContainer = document.getElementById("waitingOrdersContainer");
+            const completedContainer = document.getElementById("completedOrdersContainer");
+            const shippingContainer = document.getElementById("shippingCustomersContainer");
+            if (!waitingContainer || !completedContainer) return;
+
+            const keyword = (document.getElementById("searchOrderInput")?.value || "").trim().toLowerCase();
+
+            const allPhones = new Set([...Object.keys(inquiriesMap), ...Object.keys(ordersMap)]);
+            const combined = Array.from(allPhones).map(phone => {
+                const inq = inquiriesMap[phone] || {};
+                const ord = ordersMap[phone] || null;
+                return {
+                    phone,
+                    fullName: inq.fullName || (ord && ord.fullName) || "Khách trúng thưởng",
+                    color: inq.color || (ord && ord.color) || "Màu Vàng Gold",
+                    address: inq.address || (ord && ord.address) || "",
+                    ip: inq.ip || "",
+                    lastCheckedText: inq.lastCheckedText || (ord ? ord.updatedText : "Vừa xong"),
+                    sortTime: Number(inq.lastCheckedAt || (ord && ord.updatedAt) || 0),
+                    order: ord
+                };
+            }).sort((a, b) => b.sortTime - a.sortTime);
+
+            const allWaiting = combined.filter(x => !(x.order && x.order.orderCode));
+            const allCompleted = combined.filter(x => Boolean(x.order && x.order.orderCode));
+
+            const shippingList = Object.values(shippingCustomersMap)
+                .filter(item => item && item.phone)
+                .sort((a, b) => Number(b.dispatchedAt || 0) - Number(a.dispatchedAt || 0));
+
+            document.getElementById("statInquiriesCount").textContent = combined.length;
+            document.getElementById("statWaitingCount").textContent = allWaiting.length;
+            document.getElementById("statCompletedCount").textContent = allCompleted.length;
+            document.getElementById("badgeWaitingSection").textContent = `${allWaiting.length}`;
+            document.getElementById("badgeCompletedSection").textContent = `${allCompleted.length}`;
+            const badgeShipEl = document.getElementById("badgeShippingSection");
+            if (badgeShipEl) badgeShipEl.textContent = `${shippingList.length}`;
+
+            const matchesSearch = (item) => {
+                if (!keyword) return true;
+                return (
+                    (item.phone || "").toLowerCase().includes(keyword) ||
+                    (item.fullName || "").toLowerCase().includes(keyword) ||
+                    (item.address || "").toLowerCase().includes(keyword) ||
+                    FIXED_DEFAULT_ORDER_CODE.toLowerCase().includes(keyword)
+                );
+            };
+
+            const filteredWaiting = allWaiting.filter(matchesSearch);
+            const filteredCompleted = allCompleted.filter(matchesSearch);
+            const filteredShipping = shippingList.filter(matchesSearch);
+
+            waitingContainer.innerHTML = filteredWaiting.length === 0
+                ? `<div class="bg-slate-900/70 border border-amber-500/20 rounded-2xl p-6 text-center text-xs font-bold text-amber-200/70">
+                       🎉 Không có đơn nào đang chờ xử lý!
+                   </div>`
+                : filteredWaiting.map(buildOrderCardHtml).join("");
+
+            completedContainer.innerHTML = filteredCompleted.length === 0
+                ? `<div class="bg-slate-900/70 border border-emerald-500/20 rounded-2xl p-6 text-center text-xs font-bold text-emerald-200/70">
+                       📭 Chưa có đơn nào được khởi tạo trong mục này.
+                   </div>`
+                : filteredCompleted.map(buildOrderCardHtml).join("");
+
+            if (shippingContainer) {
+                shippingContainer.innerHTML = filteredShipping.length === 0
+                    ? `<div class="bg-slate-900/70 border border-sky-400/20 rounded-2xl p-6 text-center text-xs font-bold text-sky-200/70">
+                           📦 Chưa có đơn nào đóng đủ 120 xu gửi hàng đi.
+                       </div>`
+                    : filteredShipping.map(buildShippingCustomerCardHtml).join("");
+            }
+        }
+
+        function manualRefresh() {
+            fetchSyncData();
+            showToast("🔄", "Đã làm mới danh sách tra cứu đơn hàng!");
+        }
+
+        let toastTimer = null;
+        function showToast(icon, msg) {
+            const banner = document.getElementById("toastBanner");
+            const iconEl = document.getElementById("toastIcon");
+            const msgEl = document.getElementById("toastMessage");
+            if (!banner) return;
+            if (iconEl) iconEl.textContent = icon;
+            if (msgEl) msgEl.textContent = msg;
+            banner.classList.remove("hidden");
+            banner.classList.add("flex");
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                banner.classList.add("hidden");
+                banner.classList.remove("flex");
+            }, 3200);
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            const codeInput = document.getElementById("orderCodeInput");
+            if (codeInput) codeInput.value = FIXED_DEFAULT_ORDER_CODE;
+            fetchSyncData();
+            try {
+                const es = new EventSource(`${FIREBASE_DB_URL}/order_inquiries.json`);
+                es.addEventListener("put", () => fetchSyncData());
+                es.addEventListener("patch", () => fetchSyncData());
+                const esShip = new EventSource(`${FIREBASE_DB_URL}/shipping_customers.json`);
+                esShip.addEventListener("put", () => fetchSyncData());
+                esShip.addEventListener("patch", () => fetchSyncData());
+            } catch (e) {}
+            setInterval(fetchSyncData, 3000);
+        });
+    </script>
+
+<nav id="iosBottomAppBar"><a href="check.html" class="ios-tab-item"><span class="ios-tab-icon">🏠</span><span>Trung Tâm</span></a><a href="madonhang.html" class="ios-tab-item active"><span class="ios-tab-icon">📦</span><span>Đơn Hàng</span></a><a href="thevene.html" class="ios-tab-item"><span class="ios-tab-icon">💳</span><span>Duyệt Thẻ</span></a><a href="anh_san_pham.html" class="ios-tab-item"><span class="ios-tab-icon">🖼️</span><span>Kho Ảnh</span></a><a href="game.html" class="ios-tab-item"><span class="ios-tab-icon">🐉</span><span>Đập Trứng</span></a></nav>
+</body>
+</html>
